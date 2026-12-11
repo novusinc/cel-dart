@@ -5,6 +5,20 @@
 
 This project parses and evaluates Common Expression Language (CEL) programs against some inputs. For example, based on the code `request.auth.claims.group=='admin'` and a `request` object as input, the library will evaluate whether the statement is `true` or `false`. CEL (see the [spec](https://github.com/google/cel-spec)) is a language used by many security projects such as Firestore and Firebase Storage. This project is a simplified port of <https://github.com/google/cel-go>.
 
+## Novus fork
+
+This is Novus's fork of [atn832/cel-dart](https://github.com/atn832/cel-dart) (MIT), kept so the app can run
+the same CEL permission rules as the server (Google's CEL, `cel-expr-python`). On top of 0.6.2 it adds the
+macros `has`, `all`, `exists`, `exists_one`, `filter` and `map`, and fixes the faults found by comparing
+the library with Google's on 107 expressions (equality of lists and maps, `!!x`, unary minus, escapes in
+strings, fields of indexed values). See [CHANGELOG.md](CHANGELOG.md).
+
+`test/data/cel_conformance.json` is the set of examples both engines must answer the same; it is copied
+from `python/packages/couchbase/src/cel_conformance.json` in the novus repository, and `test/conformance_test.dart`
+runs it. Examples this library cannot answer yet (the remainder of a negative number, integer overflow,
+`cel.bind`, timestamps, durations, `int()` and `string()`) are skipped with the reason, so a failing test is a
+regression and a skipped one is work to do.
+
 ## Usage
 
 ```dart

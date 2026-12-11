@@ -1,3 +1,11 @@
+## Unreleased (Novus fork)
+
+* Added the macros `has`, `all`, `exists`, `exists_one`, `filter` and `map`.
+* Fixed: `!!x` (an even number of `!` or `-` cancels out); unary minus; equality of lists and maps, and `in` over a list
+  of lists; escapes in strings (`\'`, `\n`, `\x41`, `\u0041`) and raw strings; a field of an indexed or built value
+  (`a.b[0].c`).
+* Added `test/conformance_test.dart` and its data, shared with the server's CEL engine.
+
 ## 0.6.2
 
 Broadened `equatable` dependency constraint to support `^3.0.0` ([PR-18](https://github.com/atn832/cel-dart/pull/18)). Thank you [nmloc](https://github.com/nmloc)!
