@@ -7,6 +7,7 @@ import 'attribute_factory.dart';
 import 'dispatcher.dart';
 import 'functions/functions.dart';
 import 'interpretable.dart';
+import 'macros.dart';
 
 // Port of
 // https://github.com/google/cel-go/blob/32ac6133c6b8eca8bb76e17e6ad50a1eb757778a/interpreter/planner.go.
@@ -49,6 +50,8 @@ class Planner {
 
   // https://github.com/google/cel-go/blob/32ac6133c6b8eca8bb76e17e6ad50a1eb757778a/interpreter/planner.go#L239
   Interpretable planCall(CallExpr expression) {
+    final macro = planMacro(expression, plan, adapter);
+    if (macro != null) return macro;
     final functionName = expression.function;
     // Skip target, p.resolveFunction.
     final interpretableArguments = [

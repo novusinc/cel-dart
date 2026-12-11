@@ -1,4 +1,5 @@
 import 'package:cel/src/common/types/bool.dart';
+import 'package:cel/src/common/types/double.dart';
 import 'package:cel/src/common/types/int.dart';
 import 'package:cel/src/common/types/list.dart';
 import 'package:cel/src/common/types/map.dart';
@@ -107,7 +108,11 @@ List<Overload> standardOverloads() {
       return leftHandSide.modulo(rightHandSide);
     }),
 
-    // TODO: implement Negate.
+    Overload(Operators.negate.name, unaryOperator: (value) {
+      if (value is IntValue) return IntValue(-value.value);
+      if (value is DoubleValue) return DoubleValue(-value.value);
+      throw StateError('$value should be a number');
+    }),
 
     // Index operator
     // https://github.com/google/cel-go/blob/92fda7d38a37f42d4154147896cfd4ebbf8f846e/interpreter/functions/standard.go#L149

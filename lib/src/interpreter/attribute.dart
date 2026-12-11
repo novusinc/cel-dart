@@ -102,24 +102,23 @@ class RelativeAttribute extends Attribute {
   RelativeAttribute(this.operand);
 
   final Interpretable operand;
+  final List<Qualifier> qualifiers = [];
 
   // https://github.com/google/cel-go/blob/32ac6133c6b8eca8bb76e17e6ad50a1eb757778a/interpreter/attributes.go#L570
   @override
   resolve(Activation activation) {
-    // final value = operand.evaluate(activation);
-    // TODO: support qualifiers.
-    throw UnimplementedError();
+    dynamic value = operand.evaluate(activation).convertToNative();
+    for (final qualifier in qualifiers) {
+      value = qualifier.qualify(activation, value);
+    }
+    return value;
   }
 
   @override
-  void addQualifier(Qualifier qualifier) {
-    // TODO: implement addQualifier
-    throw UnimplementedError();
-  }
+  void addQualifier(Qualifier qualifier) => qualifiers.add(qualifier);
 
   @override
-  // TODO: implement props
-  List<Object?> get props => throw UnimplementedError();
+  List<Object?> get props => [operand, qualifiers];
 }
 
 abstract class Qualifier extends Equatable {

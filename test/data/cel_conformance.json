@@ -1,0 +1,1125 @@
+{
+ "version": 1,
+ "about": "Every CEL construct the permission rules may use beyond the core language, with examples: cel_engine.py runs each example, and refuses a rule that uses a construct not listed here. The Dart package will run the same file; a construct whose 'dart' is 'pending' is work for it (phase M of docs/plans/server-validated-submissions.md). 'result' is the answer; 'error' says the expression is an error, never a value. The reference is Google's CEL (cel-expr-python).",
+ "dart": {
+  "package": "cel (novusinc/cel-dart, a fork of atn832/cel-dart 0.6.2)",
+  "branch": "novus/ledger-patch",
+  "checked": "2026-12-11",
+  "how": "every example evaluated with Environment.standard().makeProgram(compile(expression)).evaluate(variables)",
+  "core_examples": 82,
+  "core_failing": [
+   "-7 % 3",
+   "9223372036854775807 + 1",
+   "-9223372036854775807 - 2",
+   "9223372036854775807 * 2"
+  ],
+  "core_note": "The fork answers 78 of the 82 core examples as written: the remainder of a negative number takes the divisor's sign (CEL's truncates) and integer overflow wraps (CEL's is an error). Not yet fixed; on the web an int is a double, so overflow needs another approach there.",
+  "stock": {
+   "version": "0.6.2",
+   "checked": "2026-12-10",
+   "core_failing": [
+    "!!true",
+    "-7 % 3",
+    "-a",
+    "-(-a)",
+    "9223372036854775807 + 1",
+    "-9223372036854775807 - 2",
+    "9223372036854775807 * 2",
+    "'it\\'s'",
+    "\"say \\\"hi\\\"\"",
+    "size('\\n')",
+    "size(r'\\n')",
+    "[1, 2] == [1, 2]",
+    "[1, 2] != [1, 2]",
+    "{'a': 1, 'b': 2} == {'b': 2, 'a': 1}",
+    "[] == []",
+    "a.b[0].c"
+   ],
+   "constructs_done": [
+    "size()",
+    ".size()"
+   ]
+  }
+ },
+ "core": [
+  {
+   "expression": "!true",
+   "result": false
+  },
+  {
+   "expression": "!!true",
+   "result": true
+  },
+  {
+   "expression": "!false",
+   "result": true
+  },
+  {
+   "expression": "true && false",
+   "result": false
+  },
+  {
+   "expression": "true || false",
+   "result": true
+  },
+  {
+   "expression": "false || true && false",
+   "result": false
+  },
+  {
+   "expression": "false && (1 / 0 > 0)",
+   "result": false
+  },
+  {
+   "expression": "true || (1 / 0 > 0)",
+   "result": true
+  },
+  {
+   "expression": "(1 / 0 > 0) || true",
+   "result": true
+  },
+  {
+   "expression": "(1 / 0 > 0) && false",
+   "result": false
+  },
+  {
+   "expression": "(1 / 0 > 0) && true",
+   "error": true
+  },
+  {
+   "expression": "(1 / 0 > 0) || false",
+   "error": true
+  },
+  {
+   "expression": "true ? 1 : 2",
+   "result": 1
+  },
+  {
+   "expression": "false ? 1 : 2",
+   "result": 2
+  },
+  {
+   "expression": "true ? 1 : 1 / 0",
+   "result": 1
+  },
+  {
+   "expression": "(1 / 0 > 0) ? 1 : 2",
+   "error": true
+  },
+  {
+   "expression": "1 + 2 * 3",
+   "result": 7
+  },
+  {
+   "expression": "(1 + 2) * 3",
+   "result": 9
+  },
+  {
+   "expression": "7 / 2",
+   "result": 3
+  },
+  {
+   "expression": "-7 / 2",
+   "result": -3
+  },
+  {
+   "expression": "7 % 3",
+   "result": 1
+  },
+  {
+   "expression": "-7 % 3",
+   "result": -1
+  },
+  {
+   "expression": "-a",
+   "variables": {
+    "a": 5
+   },
+   "result": -5
+  },
+  {
+   "expression": "-(-a)",
+   "variables": {
+    "a": 5
+   },
+   "result": 5
+  },
+  {
+   "expression": "1 / 0",
+   "error": true
+  },
+  {
+   "expression": "1 % 0",
+   "error": true
+  },
+  {
+   "expression": "9223372036854775807 + 1",
+   "error": true
+  },
+  {
+   "expression": "-9223372036854775807 - 2",
+   "error": true
+  },
+  {
+   "expression": "9223372036854775807 * 2",
+   "error": true
+  },
+  {
+   "expression": "1.5 + 2.5",
+   "result": 4.0
+  },
+  {
+   "expression": "7.0 / 2.0",
+   "result": 3.5
+  },
+  {
+   "expression": "1 == 1.0",
+   "result": true
+  },
+  {
+   "expression": "1 < 2.5",
+   "result": true
+  },
+  {
+   "expression": "2.5 > 2",
+   "result": true
+  },
+  {
+   "expression": "1.0 / 0.0 > 1",
+   "result": true
+  },
+  {
+   "expression": "'a' + 'b'",
+   "result": "ab"
+  },
+  {
+   "expression": "[1] + [2, 3]",
+   "result": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "expression": "'a' < 'b'",
+   "result": true
+  },
+  {
+   "expression": "'b' < 'a'",
+   "result": false
+  },
+  {
+   "expression": "'abc' == 'abc'",
+   "result": true
+  },
+  {
+   "expression": "'abc' == 'abd'",
+   "result": false
+  },
+  {
+   "expression": "'it\\'s'",
+   "result": "it's"
+  },
+  {
+   "expression": "\"say \\\"hi\\\"\"",
+   "result": "say \"hi\""
+  },
+  {
+   "expression": "size('\\n')",
+   "result": 1
+  },
+  {
+   "expression": "size(r'\\n')",
+   "result": 2
+  },
+  {
+   "expression": "'é' == 'é'",
+   "result": true
+  },
+  {
+   "expression": "'a\\\\b' == 'a' + '\\\\' + 'b'",
+   "result": true
+  },
+  {
+   "expression": "[1, 2] == [1, 2]",
+   "result": true
+  },
+  {
+   "expression": "[1, 2] == [2, 1]",
+   "result": false
+  },
+  {
+   "expression": "[1, 2] != [1, 2]",
+   "result": false
+  },
+  {
+   "expression": "{'a': 1, 'b': 2} == {'b': 2, 'a': 1}",
+   "result": true
+  },
+  {
+   "expression": "{'a': 1} == {'a': 2}",
+   "result": false
+  },
+  {
+   "expression": "null == null",
+   "result": true
+  },
+  {
+   "expression": "a == null",
+   "variables": {
+    "a": null
+   },
+   "result": true
+  },
+  {
+   "expression": "a == null",
+   "variables": {
+    "a": 1
+   },
+   "result": false
+  },
+  {
+   "expression": "'a' == 1",
+   "result": false
+  },
+  {
+   "expression": "1 != 'a'",
+   "result": true
+  },
+  {
+   "expression": "[] == []",
+   "result": true
+  },
+  {
+   "expression": "[] == {}",
+   "result": false
+  },
+  {
+   "expression": "1 < 'a'",
+   "error": true
+  },
+  {
+   "expression": "[1] < [2]",
+   "error": true
+  },
+  {
+   "expression": "'x' in ['x', 'y']",
+   "result": true
+  },
+  {
+   "expression": "'z' in ['x', 'y']",
+   "result": false
+  },
+  {
+   "expression": "'k' in {'k': 1}",
+   "result": true
+  },
+  {
+   "expression": "'z' in {'k': 1}",
+   "result": false
+  },
+  {
+   "expression": "'x' in []",
+   "result": false
+  },
+  {
+   "expression": "1 in [1, 2, 3]",
+   "result": true
+  },
+  {
+   "expression": "a[0]",
+   "variables": {
+    "a": [
+     5,
+     6
+    ]
+   },
+   "result": 5
+  },
+  {
+   "expression": "a[1]",
+   "variables": {
+    "a": [
+     5,
+     6
+    ]
+   },
+   "result": 6
+  },
+  {
+   "expression": "a[2]",
+   "variables": {
+    "a": [
+     5,
+     6
+    ]
+   },
+   "error": true
+  },
+  {
+   "expression": "a[-1]",
+   "variables": {
+    "a": [
+     5,
+     6
+    ]
+   },
+   "error": true
+  },
+  {
+   "expression": "a['k']",
+   "variables": {
+    "a": {
+     "k": 7
+    }
+   },
+   "result": 7
+  },
+  {
+   "expression": "a['z']",
+   "variables": {
+    "a": {
+     "k": 7
+    }
+   },
+   "error": true
+  },
+  {
+   "expression": "a.k",
+   "variables": {
+    "a": {
+     "k": 7
+    }
+   },
+   "result": 7
+  },
+  {
+   "expression": "a.z",
+   "variables": {
+    "a": {
+     "k": 7
+    }
+   },
+   "error": true
+  },
+  {
+   "expression": "a.b.c",
+   "variables": {
+    "a": {
+     "b": {
+      "c": 8
+     }
+    }
+   },
+   "result": 8
+  },
+  {
+   "expression": "a.b.c",
+   "variables": {
+    "a": {
+     "b": {}
+    }
+   },
+   "error": true
+  },
+  {
+   "expression": "a.b.c",
+   "variables": {
+    "a": {}
+   },
+   "error": true
+  },
+  {
+   "expression": "a.b",
+   "variables": {
+    "a": {
+     "b": null
+    }
+   },
+   "result": null
+  },
+  {
+   "expression": "{'a': 1, 'b': 2}['b']",
+   "result": 2
+  },
+  {
+   "expression": "[10, 20, 30][1]",
+   "result": 20
+  },
+  {
+   "expression": "a.b[0].c",
+   "variables": {
+    "a": {
+     "b": [
+      {
+       "c": 9
+      }
+     ]
+    }
+   },
+   "result": 9
+  }
+ ],
+ "constructs": {
+  "has()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro: true when the selected field is present, without reading it. Present with a null value is present. A missing parent is an error.",
+   "examples": [
+    {
+     "expression": "has(a.b)",
+     "variables": {
+      "a": {
+       "b": 1
+      }
+     },
+     "result": true
+    },
+    {
+     "expression": "has(a.b)",
+     "variables": {
+      "a": {}
+     },
+     "result": false
+    },
+    {
+     "expression": "has(a.b)",
+     "variables": {
+      "a": {
+       "b": null
+      }
+     },
+     "result": true
+    },
+    {
+     "expression": "has(a.b.c)",
+     "variables": {
+      "a": {
+       "b": {
+        "c": 1
+       }
+      }
+     },
+     "result": true
+    },
+    {
+     "expression": "has(a.b.c)",
+     "variables": {
+      "a": {
+       "b": {}
+      }
+     },
+     "result": false
+    },
+    {
+     "expression": "has(a.b.c)",
+     "variables": {
+      "a": {}
+     },
+     "error": true
+    },
+    {
+     "expression": "!has(a.b)",
+     "variables": {
+      "a": {}
+     },
+     "result": true
+    }
+   ]
+  },
+  ".exists()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro over a list, or the keys of a map: true when the predicate is true for some element. An error in one element does not decide it while another is true.",
+   "examples": [
+    {
+     "expression": "xs.exists(x, x > 1)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.exists(x, x > 5)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": false
+    },
+    {
+     "expression": "xs.exists(x, x > 1)",
+     "variables": {
+      "xs": []
+     },
+     "result": false
+    },
+    {
+     "expression": "m.exists(k, k == 'a')",
+     "variables": {
+      "m": {
+       "a": 1
+      }
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.exists(x, x.k == 1)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {}
+      ]
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.exists(x, x.k == 9)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {}
+      ]
+     },
+     "error": true
+    },
+    {
+     "expression": "xs.exists(x, x.exists(y, y == 3))",
+     "variables": {
+      "xs": [
+       [
+        1
+       ],
+       [
+        3
+       ]
+      ]
+     },
+     "result": true
+    }
+   ]
+  },
+  ".all()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro: true when the predicate is true for every element (true for none). An error in one element does not decide it while another is false.",
+   "examples": [
+    {
+     "expression": "xs.all(x, x > 0)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.all(x, x > 1)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": false
+    },
+    {
+     "expression": "xs.all(x, x > 1)",
+     "variables": {
+      "xs": []
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.all(x, x.k == 1)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {}
+      ]
+     },
+     "error": true
+    },
+    {
+     "expression": "xs.all(x, x.k == 9)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {}
+      ]
+     },
+     "result": false
+    }
+   ]
+  },
+  ".exists_one()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro: true when the predicate is true for exactly one element.",
+   "examples": [
+    {
+     "expression": "xs.exists_one(x, x > 1)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": true
+    },
+    {
+     "expression": "xs.exists_one(x, x > 0)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": false
+    },
+    {
+     "expression": "xs.exists_one(x, x > 5)",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": false
+    }
+   ]
+  },
+  ".filter()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro: the elements for which the predicate is true, in order.",
+   "examples": [
+    {
+     "expression": "xs.filter(x, x > 1)",
+     "variables": {
+      "xs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "result": [
+      2,
+      3
+     ]
+    },
+    {
+     "expression": "xs.filter(x, x > 5)",
+     "variables": {
+      "xs": [
+       1
+      ]
+     },
+     "result": []
+    },
+    {
+     "expression": "xs.filter(x, x != 2).size()",
+     "variables": {
+      "xs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "result": 2
+    },
+    {
+     "expression": "m.filter(k, m[k] > 1)",
+     "variables": {
+      "m": {
+       "a": 1,
+       "b": 2
+      }
+     },
+     "result": [
+      "b"
+     ]
+    }
+   ]
+  },
+  ".map()": {
+   "kind": "macro",
+   "dart": "done",
+   "dart_needs": "A macro: a list of the expression for each element, in order; with a predicate as the second argument, only for those it is true for.",
+   "examples": [
+    {
+     "expression": "xs.map(x, x * 2)",
+     "variables": {
+      "xs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "result": [
+      2,
+      4,
+      6
+     ]
+    },
+    {
+     "expression": "xs.map(x, x > 1, x * 10)",
+     "variables": {
+      "xs": [
+       1,
+       2,
+       3
+      ]
+     },
+     "result": [
+      20,
+      30
+     ]
+    },
+    {
+     "expression": "xs.map(x, x.k)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {
+        "k": 2
+       }
+      ]
+     },
+     "result": [
+      1,
+      2
+     ]
+    },
+    {
+     "expression": "xs.map(x, x.k)",
+     "variables": {
+      "xs": [
+       {
+        "k": 1
+       },
+       {}
+      ]
+     },
+     "error": true
+    },
+    {
+     "expression": "xs.map(x, x * 2)",
+     "variables": {
+      "xs": []
+     },
+     "result": []
+    }
+   ]
+  },
+  "cel.bind()": {
+   "kind": "namespaced",
+   "dart": "pending",
+   "dart_needs": "A macro (the bindings extension): a name for a value, used in the body, evaluated once. The name hides an outer one of the same name inside the body only.",
+   "examples": [
+    {
+     "expression": "cel.bind(g, 5, g + g)",
+     "result": 10
+    },
+    {
+     "expression": "cel.bind(g, 5, cel.bind(h, g + 1, g * h))",
+     "result": 30
+    },
+    {
+     "expression": "cel.bind(g, a.n, g > 3 && g < 9)",
+     "variables": {
+      "a": {
+       "n": 5
+      }
+     },
+     "result": true
+    },
+    {
+     "expression": "cel.bind(g, a.n, g > 3)",
+     "variables": {
+      "a": {}
+     },
+     "error": true
+    },
+    {
+     "expression": "cel.bind(a, 2, a + 1)",
+     "variables": {
+      "a": 10
+     },
+     "result": 3
+    }
+   ]
+  },
+  "size()": {
+   "kind": "function",
+   "dart": "done",
+   "dart_needs": "The length of a list, a map or a string (in characters, not bytes) or bytes.",
+   "examples": [
+    {
+     "expression": "size([1, 2, 3])",
+     "result": 3
+    },
+    {
+     "expression": "size({'a': 1})",
+     "result": 1
+    },
+    {
+     "expression": "size('héllo')",
+     "result": 5
+    },
+    {
+     "expression": "size('')",
+     "result": 0
+    },
+    {
+     "expression": "size(xs)",
+     "variables": {
+      "xs": []
+     },
+     "result": 0
+    }
+   ]
+  },
+  ".size()": {
+   "kind": "member",
+   "dart": "done",
+   "dart_needs": "The same, called on the value.",
+   "examples": [
+    {
+     "expression": "xs.size()",
+     "variables": {
+      "xs": [
+       1,
+       2
+      ]
+     },
+     "result": 2
+    },
+    {
+     "expression": "m.size()",
+     "variables": {
+      "m": {}
+     },
+     "result": 0
+    },
+    {
+     "expression": "'héllo'.size()",
+     "result": 5
+    },
+    {
+     "expression": "xs.size() > 0",
+     "variables": {
+      "xs": [
+       1
+      ]
+     },
+     "result": true
+    },
+    {
+     "expression": "a.b.size()",
+     "variables": {
+      "a": {
+       "b": [
+        1
+       ]
+      }
+     },
+     "result": 1
+    }
+   ]
+  },
+  "timestamp()": {
+   "kind": "function",
+   "dart": "pending",
+   "dart_needs": "Parses an RFC 3339 string (a Z or an offset, and fractions of a second down to the nanosecond) into an instant. An invalid string is an error. Instants compare, subtract to a duration and add a duration.",
+   "examples": [
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') == timestamp('2026-12-10T13:00:00+01:00')",
+     "result": true
+    },
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') < timestamp('2026-12-10T12:00:00.5Z')",
+     "result": true
+    },
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') >= timestamp('2026-12-10T11:00:00Z')",
+     "result": true
+    },
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') - timestamp('2026-12-10T11:59:50.25Z') == duration('9.75s')",
+     "result": true
+    },
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') + duration('1h') == timestamp('2026-12-10T13:00:00Z')",
+     "result": true
+    },
+    {
+     "expression": "timestamp('2026-12-10T12:00:00Z') - duration('1h') == timestamp('2026-12-10T11:00:00Z')",
+     "result": true
+    },
+    {
+     "expression": "timestamp(a) > timestamp('2026-01-01T00:00:00Z')",
+     "variables": {
+      "a": "2026-12-10T12:00:00Z"
+     },
+     "result": true
+    },
+    {
+     "expression": "timestamp('not a time')",
+     "error": true
+    },
+    {
+     "expression": "timestamp('2026-12-10')",
+     "error": true
+    }
+   ]
+  },
+  "duration()": {
+   "kind": "function",
+   "dart": "pending",
+   "dart_needs": "Parses a duration string (a number and a unit s, m or h, joined: 1h30m, 10.25s; to the nanosecond) into a span. An invalid string is an error. Spans compare, add and subtract.",
+   "examples": [
+    {
+     "expression": "duration('60s') == duration('1m')",
+     "result": true
+    },
+    {
+     "expression": "duration('1h30m') == duration('90m')",
+     "result": true
+    },
+    {
+     "expression": "duration('10.25s') < duration('11s')",
+     "result": true
+    },
+    {
+     "expression": "duration('60s') - duration('10.25s') == duration('49.75s')",
+     "result": true
+    },
+    {
+     "expression": "duration('1s') + duration('2s') == duration('3s')",
+     "result": true
+    },
+    {
+     "expression": "duration(string(a) + 's') == duration('60s')",
+     "variables": {
+      "a": 60
+     },
+     "result": true
+    },
+    {
+     "expression": "duration('-5s') < duration('0s')",
+     "result": true
+    },
+    {
+     "expression": "duration('five')",
+     "error": true
+    },
+    {
+     "expression": "duration('5')",
+     "error": true
+    }
+   ]
+  },
+  ".getSeconds()": {
+   "kind": "member",
+   "dart": "pending",
+   "dart_needs": "On a duration: the whole seconds it holds, as an integer, truncated toward zero (not the seconds of the minute, which is what it is on an instant).",
+   "examples": [
+    {
+     "expression": "duration('90s').getSeconds()",
+     "result": 90
+    },
+    {
+     "expression": "duration('1.9s').getSeconds()",
+     "result": 1
+    },
+    {
+     "expression": "duration('1h').getSeconds()",
+     "result": 3600
+    },
+    {
+     "expression": "(duration('60s') - duration('10.25s')).getSeconds()",
+     "result": 49
+    },
+    {
+     "expression": "duration('-1.9s').getSeconds()",
+     "result": -1
+    }
+   ]
+  },
+  "int()": {
+   "kind": "function",
+   "dart": "pending",
+   "dart_needs": "Converts to an integer: a double is truncated toward zero, a string is parsed. A value that does not fit, or a string that is not a number, is an error.",
+   "examples": [
+    {
+     "expression": "int(2.9)",
+     "result": 2
+    },
+    {
+     "expression": "int(-2.9)",
+     "result": -2
+    },
+    {
+     "expression": "int('12')",
+     "result": 12
+    },
+    {
+     "expression": "int(7)",
+     "result": 7
+    },
+    {
+     "expression": "int('x')",
+     "error": true
+    },
+    {
+     "expression": "int(1e19)",
+     "error": true
+    }
+   ]
+  },
+  "string()": {
+   "kind": "function",
+   "dart": "pending",
+   "dart_needs": "Converts to a string: integers in decimal, a double with the shortest digits that read back, booleans as true and false.",
+   "examples": [
+    {
+     "expression": "string(10)",
+     "result": "10"
+    },
+    {
+     "expression": "string(-3)",
+     "result": "-3"
+    },
+    {
+     "expression": "string(true)",
+     "result": "true"
+    },
+    {
+     "expression": "string('s')",
+     "result": "s"
+    },
+    {
+     "expression": "string(1.5)",
+     "result": "1.5"
+    }
+   ]
+  }
+ }
+}

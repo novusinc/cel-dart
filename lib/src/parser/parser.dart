@@ -68,6 +68,11 @@ Expr visit(ParseTree tree) {
   if (tree is CalcContext) {
     return visitCalc(tree);
   }
+  if (tree is NegateContext) {
+    final target = visit(tree.member()!);
+    if (tree.ops.length.isEven) return target;
+    return CallExpr(function: Operators.negate.name, args: [target]);
+  }
   if (tree is UnaryContext) {
     return visitUnary(tree);
   }
@@ -157,7 +162,7 @@ Expr visitCreateStruct(CreateStructContext tree) {
 
 Expr visitLogicalNot(LogicalNotContext tree) {
   final target = visit(tree.member()!);
-  // Skipped: global call or macro.
+  if (tree.ops.length.isEven) return target;
 
   return CallExpr(function: Operators.logicalNot.name, args: [target]);
 }
@@ -359,6 +364,23 @@ Expr visitIdentOrGlobalCall(IdentOrGlobalCallContext tree) {
 
 String findOperator(String operator) => Operators.operators[operator]!.name;
 
-// TODO: implement unescape in the unquote. See
-// https://github.com/google/cel-go/blob/442811f1e440a2052c68733a4dca0ab3e8898948/parser/parser.go#L843.
-String unquote(String text) => text.substring(1, text.length - 1);
+String unquote(String text) {
+  final raw = text.startsWith('r') || text.startsWith('R');
+  if (raw) text = text.substring(1);
+  final quote = text.startsWith("'''") || text.startsWith('"' * 3) ? 3 : 1;
+  final inner = text.substring(quote, text.length - quote);
+  return raw ? inner : inner.replaceAllMapped(_escape, _unescape);
+}
+
+final _escape = RegExp(
+    r'\\(?:[xX]([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|([0-3][0-7]{2})|(.))');
+const _named = {'a': 7, 'b': 8, 'f': 12, 'n': 10, 'r': 13, 't': 9, 'v': 11};
+
+String _unescape(Match match) {
+  final hex = match[1] ?? match[2] ?? match[3];
+  if (hex != null) return String.fromCharCode(int.parse(hex, radix: 16));
+  if (match[4] != null)
+    return String.fromCharCode(int.parse(match[4]!, radix: 8));
+  final code = _named[match[5]];
+  return code == null ? match[5]! : String.fromCharCode(code);
+}
