@@ -1,4 +1,5 @@
 import 'package:cel/src/common/types/bool.dart';
+import 'package:cel/src/common/types/equality.dart';
 import 'package:cel/src/common/types/ref/provider.dart';
 import 'package:cel/src/common/types/ref/value.dart';
 import 'package:cel/src/common/types/traits/container.dart';
@@ -39,7 +40,7 @@ class ListValue extends Value implements Indexer, Container, Adder {
 
   @override
   BooleanValue contains(Value value) {
-    return BooleanValue(this.value.contains(value));
+    return BooleanValue(this.value.any((e) => celEquals(e, value)));
   }
 
   @override

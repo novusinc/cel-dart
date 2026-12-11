@@ -1,6 +1,7 @@
 import 'package:cel/src/common/types/bool.dart';
 import 'package:cel/src/common/types/traits/receiver.dart';
 
+import '../common/types/equality.dart';
 import '../common/types/ref/provider.dart';
 import '../common/types/ref/value.dart';
 import 'activation.dart';
@@ -47,8 +48,8 @@ class EqualInterpretable implements Interpretable {
 
   @override
   evaluate(Activation activation) {
-    return BooleanValue(leftHandSide.evaluate(activation).value ==
-        rightHandSide.evaluate(activation).value);
+    return BooleanValue(celEquals(
+        leftHandSide.evaluate(activation), rightHandSide.evaluate(activation)));
   }
 }
 
@@ -60,8 +61,8 @@ class NotEqualInterpretable implements Interpretable {
 
   @override
   evaluate(Activation activation) {
-    return BooleanValue(leftHandSide.evaluate(activation).value !=
-        rightHandSide.evaluate(activation).value);
+    return BooleanValue(!celEquals(
+        leftHandSide.evaluate(activation), rightHandSide.evaluate(activation)));
   }
 }
 
